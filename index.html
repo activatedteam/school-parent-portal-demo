@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Grace Academy Parent Portal — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2342; --navy2:#162f57; --gold:#c9a227; --gold-soft:#f3e5b8;
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f6f8fb; --ink:#16233a; --muted:#5c6b82;
+  --line:#dde4ee; --green:#177245; --green-bg:#e3f2e9; --amber:#9a6a00; --amber-bg:#fdf0d0;
+  --red:#b42318; --red-bg:#fdecea; --blue-bg:#e6edf8; --shadow:0 10px 30px rgba(15,35,66,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a1424; --surface:#12203a; --surface2:#0f1c33; --ink:#eef2f9; --muted:#a7b4c9;
+    --line:#263856; --green:#5fd598; --green-bg:#123524; --amber:#f2c14e; --amber-bg:#3a2d08;
+    --red:#ff9a8f; --red-bg:#3d1712; --blue-bg:#1a2f52; --gold-soft:#3a2f08; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button{font:inherit;cursor:pointer;min-height:40px}
+a{color:inherit}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;margin:0;line-height:1.15}
+p{margin:0}
+
+/* Demo banner */
+.demo-bar{background:var(--gold);color:#221a00;text-align:center;font-weight:800;font-size:.82rem;
+  letter-spacing:.04em;padding:9px 16px}
+.demo-bar span{font-weight:600;letter-spacing:0}
+
+/* Header */
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}
+.header-inner{max-width:1120px;margin:auto;padding:20px 20px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crest{width:52px;height:52px;flex:none}
+.school-name{font-size:1.55rem}
+.school-sub{color:#c8d4ea;font-size:.88rem;margin-top:2px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.parent-chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 14px 6px 6px;font-size:.9rem}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#221a00;
+  display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.10);color:#fff;display:grid;place-items:center}
+.bell .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+
+/* Child switcher */
+.child-row{max-width:1120px;margin:auto;padding:18px 20px 22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.child-row .label{color:#c8d4ea;font-size:.85rem;font-weight:600;margin-right:2px}
+.child-btn{display:flex;align-items:center;gap:10px;border:1.5px solid rgba(255,255,255,.28);
+  background:transparent;color:#fff;border-radius:14px;padding:8px 16px 8px 8px;text-align:left}
+.child-btn .avatar{background:rgba(255,255,255,.18);color:#fff}
+.child-btn small{display:block;color:#c8d4ea;font-size:.78rem}
+.child-btn[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
+.child-btn[aria-pressed="true"] small{color:#5c6b82}
+.child-btn[aria-pressed="true"] .avatar{background:var(--gold);color:#221a00}
+
+/* Layout */
+main{max-width:1120px;margin:auto;padding:22px 20px 8px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:6px;box-shadow:var(--shadow);position:sticky;top:10px;z-index:5;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.92rem;
+  border-radius:11px;padding:10px 12px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab svg{flex:none}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{background:var(--gold);color:#221a00} }
+.panel{display:none;padding-top:20px}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){ .panel.active{animation:none} html{scroll-behavior:auto} }
+
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:820px){ .grid-2{grid-template-columns:1fr} .grid-4{grid-template-columns:1fr 1fr} }
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:1.25rem;margin-bottom:4px}
+.card h3{font-size:1.08rem}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.link-btn{background:none;border:0;color:var(--navy);font-weight:700;padding:6px 2px;min-height:36px}
+@media (prefers-color-scheme: dark){ .link-btn{color:var(--gold)} }
+
+/* Profile */
+.profile{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profile .avatar{width:72px;height:72px;font-size:1.4rem;background:var(--navy);color:var(--gold)}
+.profile h2{font-size:1.5rem}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{background:var(--blue-bg);border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:700}
+.tag.gold{background:var(--gold-soft)}
+.stat{text-align:left}
+.stat .num{font-family:"Source Serif 4",serif;font-size:2rem;font-weight:700;line-height:1}
+.stat .lbl{color:var(--muted);font-size:.85rem;font-weight:600;margin-top:6px}
+.stat .delta{font-size:.82rem;font-weight:700;margin-top:4px;color:var(--green)}
+
+/* Lists */
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0;padding-bottom:2px}
+.row:first-of-type{padding-top:4px}
+.row .grow{flex:1;min-width:0}
+.row .title{font-weight:700}
+.badge{font-size:.75rem;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.badge.green{background:var(--green-bg);color:var(--green)}
+.badge.amber{background:var(--amber-bg);color:var(--amber)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.blue{background:var(--blue-bg)}
+.datebox{width:50px;flex:none;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.datebox b{display:block;font-size:1.05rem;line-height:1.1}
+.datebox span{font-size:.7rem;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+
+/* Grades */
+.subject{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.subject:last-child{border-bottom:0}
+.grade-letter{width:48px;height:48px;flex:none;border-radius:14px;background:var(--navy);color:var(--gold);
+  display:grid;place-items:center;font-family:"Source Serif 4",serif;font-weight:700;font-size:1.15rem}
+.bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy2),var(--gold))}
+@media (prefers-color-scheme: dark){ .bar i{background:linear-gradient(90deg,#4a6ea8,var(--gold))} .trend-line{stroke:#8fb0dd} }
+.pct{font-weight:800;font-size:1.05rem;min-width:52px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th{text-align:left;color:var(--muted);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;padding:8px 8px;border-bottom:2px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.chart-wrap{width:100%}
+.chart-wrap svg{width:100%;height:auto;display:block}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;
+  border-radius:999px;padding:8px 16px}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#221a00} }
+.check{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+.check.done{background:var(--green-bg);color:var(--green)}
+.check.todo{border:2px solid var(--line);color:transparent}
+
+/* Tuition */
+.balance-num{font-family:"Source Serif 4",serif;font-size:2.6rem;font-weight:700;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:0;
+  font-weight:800;padding:13px 22px;text-decoration:none;font-size:.96rem;min-height:48px}
+.btn-gold{background:var(--gold);color:#221a00}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+@media (prefers-color-scheme: dark){ .btn-navy{background:var(--gold);color:#221a00} }
+
+/* CTA */
+.cta{margin-top:26px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;
+  padding:28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.cta h2{font-size:1.6rem;max-width:520px}
+.cta p{color:#c8d4ea;margin-top:8px;max-width:540px;line-height:1.55}
+.cta .actions{margin-left:auto;display:flex;flex-direction:column;gap:10px;min-width:230px}
+.cta .btn-outline{border-color:rgba(255,255,255,.4);color:#fff}
+.cta .code{font-size:.85rem;color:#c8d4ea;text-align:center}
+.cta .code b{color:var(--gold);letter-spacing:.05em}
+footer{max-width:1120px;margin:auto;padding:22px 20px 10px;color:var(--muted);font-size:.86rem;
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+footer a{font-weight:700;padding:6px 0}
+
+/* Toast + modal */
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.25);
+  padding:13px 20px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;
+  max-width:min(92vw,480px);text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){
+  .school-name{font-size:1.3rem} .parent-chip .pname{display:none}
+  .tabs{flex-wrap:wrap;overflow:visible}
+  .tab{font-size:.84rem;padding:10px 6px;flex:1 1 30%} .tab svg{display:none}
+  .cta{padding:22px} .cta .actions{margin-left:0;width:100%}
+  main{padding:16px 14px 8px} .header-inner,.child-row{padding-left:14px;padding-right:14px}
+  .card{padding:17px} .balance-num{font-size:2.2rem}
+  th.hide-m,td.hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">DEMO &nbsp;·&nbsp; <span>Sample school, sample data — no real students. Click around: every tab works.</span></div>
+
+<header>
+  <div class="header-inner">
+    <svg class="crest" viewBox="0 0 64 72" aria-hidden="true">
+      <path d="M32 2 58 10v26c0 17-11 27-26 34C17 63 6 53 6 36V10Z" fill="#c9a227"/>
+      <path d="M32 7 53 13.5V36c0 13.5-8.6 21.8-21 27.6C19.6 57.8 11 49.5 11 36V13.5Z" fill="#0f2342"/>
+      <path d="M20 44c4-2.2 8-2.2 12 .4 4-2.6 8-2.6 12-.4V26c-4-2.2-8-2.2-12 .4-4-2.6-8-2.6-12-.4Z" fill="none" stroke="#c9a227" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 26.4V44.4" stroke="#c9a227" stroke-width="3"/>
+      <circle cx="32" cy="18" r="2.6" fill="#c9a227"/>
+    </svg>
+    <div>
+      <h1 class="school-name">Grace Academy</h1>
+      <p class="school-sub">Parent Portal · Fall Term 2026</p>
+    </div>
+    <div class="header-right">
+      <button class="bell" id="bellBtn" aria-label="Notifications, 3 unread">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div class="parent-chip"><span class="avatar">SM</span><span class="pname">Sarah Mitchell<br><small style="color:#c8d4ea">Parent account</small></span></div>
+    </div>
+  </div>
+  <div class="child-row" role="group" aria-label="Choose child">
+    <span class="label">Viewing:</span>
+    <button class="child-btn" data-child="emma" aria-pressed="true"><span class="avatar">EM</span><span><b>Emma Mitchell</b><small>Grade 6 · Homeroom 6B</small></span></button>
+    <button class="child-btn" data-child="noah" aria-pressed="false"><span class="avatar">NM</span><span><b>Noah Mitchell</b><small>Grade 3 · Homeroom 3A</small></span></button>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist" aria-label="Portal sections">
+    <button class="tab" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="grades">Grades</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="homework">Homework</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="report">Report Card</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tuition">Tuition</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="notices">Notices</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="panel active" id="panel-overview" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card profile">
+        <span class="avatar" id="profileAvatar">EM</span>
+        <div>
+          <h2 id="profileName">Emma Mitchell</h2>
+          <p class="muted small" id="profileMeta">Grade 6 · Homeroom 6B · Mrs. Alvarez</p>
+          <div class="tags"><span class="tag gold" id="profileHonor">Honor Roll</span><span class="tag" id="profileClub">Science Club</span><span class="tag">ID GA-2026-114</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin-bottom:2px"><h3>Needs your attention</h3></div>
+        <div id="attentionList"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-4" style="margin-top:16px" id="statGrid"></div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card">
+        <div class="section-head"><div><h2>Performance trend</h2><p class="muted small">Average score by month, all subjects</p></div>
+        <button class="link-btn" data-goto="grades">See grades →</button></div>
+        <div class="chart-wrap" id="trendChart"></div>
+      </div>
+      <div class="card">
+        <div class="section-head"><div><h2>Due this week</h2><p class="muted small">Assignments &amp; homework</p></div>
+        <button class="link-btn" data-goto="homework">All homework →</button></div>
+        <div id="dueList"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="section-head"><div><h2>Latest from the school</h2><p class="muted small">Announcements parents actually see</p></div>
+      <button class="link-btn" data-goto="notices">All notices →</button></div>
+      <div id="noticePreview"></div>
+    </div>
+  </section>
+
+  <!-- GRADES -->
+  <section class="panel" id="panel-grades" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="section-head"><div><h2>Current grades</h2><p class="muted small">Updated by teachers as work is marked</p></div></div>
+        <div id="subjectList"></div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="section-head"><div><h2>Exam &amp; test scores</h2><p class="muted small">Most recent first</p></div></div>
+          <table><thead><tr><th>Assessment</th><th class="hide-m">Subject</th><th class="num">Score</th><th class="num">Class avg</th></tr></thead>
+          <tbody id="examBody"></tbody></table>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Teacher note</h3>
+          <p class="muted" style="margin-top:8px;line-height:1.6" id="teacherNote"></p>
+          <p class="small" style="margin-top:10px;font-weight:700" id="teacherNoteBy"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOMEWORK -->
+  <section class="panel" id="panel-homework" role="tabpanel">
+    <div class="card">
+      <div class="section-head"><div><h2>Assignments &amp; homework</h2><p class="muted small">Due dates, instructions and completion — no more “I forgot”</p></div></div>
+      <div class="filters" role="group" aria-label="Filter homework">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="due" aria-pressed="false">Still due</button>
+        <button class="chip" data-filter="done" aria-pressed="false">Completed</button>
+      </div>
+      <div id="homeworkList"></div>
+      <p class="muted small" id="homeworkEmpty" style="display:none;padding:16px 0">Nothing here — all caught up. 🎉</p>
+    </div>
+  </section>
+
+  <!-- REPORT CARD -->
+  <section class="panel" id="panel-report" role="tabpanel">
+    <div class="card">
+      <div class="section-head">
+        <div><h2 id="reportTitle">Report Card — Fall Term 2026</h2><p class="muted small" id="reportMeta">Emma Mitchell · Grade 6 · Grace Academy</p></div>
+        <button class="btn btn-outline" id="downloadBtn" style="min-height:44px">⬇ Download copy</button>
+      </div>
+      <table><thead><tr><th>Subject</th><th class="hide-m">Teacher</th><th class="num">Term grade</th><th class="num">Effort</th></tr></thead>
+      <tbody id="reportBody"></tbody></table>
+      <div class="grid grid-4" style="margin-top:18px" id="reportStats"></div>
+      <h3 style="margin-top:20px">Homeroom comment</h3>
+      <p class="muted" style="margin-top:8px;line-height:1.65" id="reportComment"></p>
+    </div>
+  </section>
+
+  <!-- TUITION -->
+  <section class="panel" id="panel-tuition" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card">
+        <p class="muted small" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase">Balance remaining · 2026–27</p>
+        <p class="balance-num" style="margin-top:10px" id="balanceNum">$1,850</p>
+        <p class="muted" style="margin-top:8px" id="balanceNote">Next installment of $925 due Jan 15, 2027</p>
+        <div class="bar" style="margin:18px 0 8px"><i id="tuitionBar" style="width:78%"></i></div>
+        <p class="small muted" id="tuitionPaidNote">$6,650 of $8,500 paid (78%)</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+          <button class="btn btn-gold" id="payBtn">Pay installment</button>
+          <button class="btn btn-outline" id="receiptBtn">Download statement</button>
+        </div>
+        <p class="small muted" style="margin-top:14px">In your school’s live portal, parents pay securely by card or bank transfer and receipts post here automatically.</p>
+      </div>
+      <div class="card">
+        <div class="section-head"><div><h2>Payment history</h2><p class="muted small">Every payment, receipted</p></div></div>
+        <div id="paymentList"></div>
+        <h3 style="margin-top:18px">Coming up</h3>
+        <div id="upcomingList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTICES -->
+  <section class="panel" id="panel-notices" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="section-head"><div><h2>Announcements</h2><p class="muted small">From the school office &amp; teachers</p></div></div>
+        <div id="announceList"></div>
+      </div>
+      <div class="card">
+        <div class="section-head"><div><h2>School calendar</h2><p class="muted small">Key dates for your family</p></div></div>
+        <div id="calendarList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div>
+      <h2>Want a portal like this for your school?</h2>
+      <p>Peacemaker &amp; Team builds custom parent portals for private schools — grades, homework, report cards, tuition and announcements in one place parents actually check. Start with one grade as a pilot; we train your staff.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-gold" href="mailto:activatedteamreport@gmail.com?subject=Free%20demo%20%E2%80%94%20parent%20portal%20for%20our%20school&amp;body=Hello%20Peacemaker%20%26%20Team%2C%0A%0AWe%20saw%20the%20Grace%20Academy%20demo%20portal%20and%20would%20like%20a%20free%2015-minute%20demo%20for%20our%20school.%0A%0ASchool%20name%3A%0ACity%20%2F%20state%3A%0ANumber%20of%20students%3A%0A%0ABEST2027">Book a free demo</a>
+      <a class="btn btn-outline" href="mailto:activatedteamreport@gmail.com?subject=Question%20about%20a%20parent%20portal%20for%20our%20school&amp;body=Hello%20Peacemaker%20%26%20Team%2C%0A%0AWe%20have%20a%20question%20about%20building%20a%20parent%20portal%20for%20our%20school%3A%0A%0A%0ABEST2027">Email us</a>
+      <p class="code">End your first message with <b>BEST2027</b><br>for 10% off your first order</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Grace Academy is a sample school. All names, grades and amounts are demo data.</span>
+  <a href="https://peacemaker-and-team-website.vercel.app/" target="_blank" rel="noopener">Peacemaker &amp; Team →</a>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var DATA = {
+  emma: {
+    name:"Emma Mitchell", initials:"EM", meta:"Grade 6 · Homeroom 6B · Mrs. Alvarez",
+    honor:"Honor Roll", club:"Science Club",
+    stats:[
+      {num:"3.8", lbl:"GPA this term", delta:"▲ 0.2 vs last term"},
+      {num:"96%", lbl:"Attendance", delta:"2 absences, excused"},
+      {num:"3", lbl:"Assignments due", delta:"Next: Wed, Dec 30"},
+      {num:"$1,850", lbl:"Tuition balance", delta:"Due Jan 15, 2027"}
+    ],
+    attention:[
+      {t:"Science project outline due Thursday", s:"Science · Dr. Patel · Dec 31", badge:["amber","Due soon"]},
+      {t:"Parent–teacher conference sign-up open", s:"Closes Jan 8", badge:["blue","Action"]},
+      {t:"Tuition installment due Jan 15", s:"$925 · Auto-pay is on", badge:["green","Scheduled"]}
+    ],
+    trend:[82,85,84,88,90,91], months:["Sep","Oct","Nov","Dec","Jan","Feb"],
+    subjects:[
+      {n:"Mathematics", t:"Mr. Chen", pct:94, letter:"A"},
+      {n:"English Language Arts", t:"Mrs. Alvarez", pct:92, letter:"A"},
+      {n:"Science", t:"Dr. Patel", pct:89, letter:"B+"},
+      {n:"Social Studies", t:"Mr. Okafor", pct:91, letter:"A−"},
+      {n:"Spanish", t:"Sra. Gomez", pct:87, letter:"B+"},
+      {n:"Art", t:"Ms. Rivera", pct:96, letter:"A"}
+    ],
+    exams:[
+      ["Fractions & Ratios Test","Mathematics","96%","84%"],
+      ["Persuasive Essay","English","93%","85%"],
+      ["Cells & Systems Quiz","Science","88%","81%"],
+      ["Civil War Unit Exam","Social Studies","90%","82%"],
+      ["Spanish Vocabulary Test","Spanish","85%","80%"]
+    ],
+    teacherNote:"Emma is asking sharper questions in science and her writing has real voice this term. Keep encouraging the reading habit at home — it shows.",
+    teacherNoteBy:"— Mrs. Alvarez, Homeroom 6B",
+    homework:[
+      {t:"Science project outline", s:"Science · Dr. Patel", d:"31", m:"Dec", status:"due", badge:["amber","Due Thu"]},
+      {t:"Math worksheet 7.3 — ratios", s:"Mathematics · Mr. Chen", d:"30", m:"Dec", status:"due", badge:["amber","Due Wed"]},
+      {t:"Read chapters 9–10, write summary", s:"English · Mrs. Alvarez", d:"04", m:"Jan", status:"due", badge:["blue","Due Jan 4"]},
+      {t:"Spanish vocab flashcards (set 6)", s:"Spanish · Sra. Gomez", d:"28", m:"Dec", status:"done", badge:["green","Completed"]},
+      {t:"Social studies timeline poster", s:"Social Studies · Mr. Okafor", d:"26", m:"Dec", status:"done", badge:["green","Graded · 92%"]}
+    ],
+    report:[
+      ["Mathematics","Mr. Chen","A · 94%","Excellent"],
+      ["English Language Arts","Mrs. Alvarez","A · 92%","Excellent"],
+      ["Science","Dr. Patel","B+ · 89%","Good"],
+      ["Social Studies","Mr. Okafor","A− · 91%","Excellent"],
+      ["Spanish","Sra. Gomez","B+ · 87%","Good"],
+      ["Art","Ms. Rivera","A · 96%","Excellent"]
+    ],
+    reportStats:[
+      {num:"3.8",lbl:"Term GPA"},{num:"96%",lbl:"Attendance"},
+      {num:"0",lbl:"Late arrivals"},{num:"Honor Roll",lbl:"Recognition"}
+    ],
+    reportComment:"Emma had a strong fall term. She leads group work kindly, finishes what she starts, and her mathematics has jumped a full level since September. Next term we will stretch her science writing — longer explanations, more evidence. A pleasure to teach.",
+    tuition:{balance:"$1,850", note:"Next installment of $925 due Jan 15, 2027", pct:78, paid:"$6,650 of $8,500 paid (78%)"},
+    payments:[
+      {t:"Tuition installment 4", s:"Dec 15, 2026 · Card ····4821", amt:"$925", badge:["green","Paid"]},
+      {t:"Tuition installment 3", s:"Nov 15, 2026 · Card ····4821", amt:"$925", badge:["green","Paid"]},
+      {t:"Science club fee", s:"Oct 28, 2026 · Card ····4821", amt:"$75", badge:["green","Paid"]},
+      {t:"Enrollment deposit", s:"Aug 20, 2026 · Bank transfer", amt:"$500", badge:["green","Paid"]}
+    ],
+    upcoming:[
+      {t:"Tuition installment 5", s:"Jan 15, 2027 · Auto-pay on", amt:"$925", badge:["blue","Scheduled"]},
+      {t:"Tuition installment 6 (final)", s:"Feb 15, 2027 · Auto-pay on", amt:"$925", badge:["blue","Scheduled"]}
+    ]
+  },
+  noah: {
+    name:"Noah Mitchell", initials:"NM", meta:"Grade 3 · Homeroom 3A · Ms. Brooks",
+    honor:"Reading Star", club:"Soccer Team",
+    stats:[
+      {num:"A−", lbl:"Overall this term", delta:"▲ Up from B+ last term"},
+      {num:"98%", lbl:"Attendance", delta:"1 absence, excused"},
+      {num:"2", lbl:"Assignments due", delta:"Next: Wed, Dec 30"},
+      {num:"$1,240", lbl:"Tuition balance", delta:"Due Jan 15, 2027"}
+    ],
+    attention:[
+      {t:"Reading log — 15 minutes nightly", s:"Due every Friday", badge:["blue","Ongoing"]},
+      {t:"Field trip permission slip needed", s:"Science museum · Jan 12", badge:["amber","Sign please"]},
+      {t:"Tuition installment due Jan 15", s:"$620 · Auto-pay is on", badge:["green","Scheduled"]}
+    ],
+    trend:[80,83,85,84,88,90], months:["Sep","Oct","Nov","Dec","Jan","Feb"],
+    subjects:[
+      {n:"Mathematics", t:"Ms. Brooks", pct:90, letter:"A−"},
+      {n:"Reading", t:"Ms. Brooks", pct:95, letter:"A"},
+      {n:"Writing", t:"Ms. Brooks", pct:86, letter:"B"},
+      {n:"Science", t:"Mr. Lee", pct:88, letter:"B+"},
+      {n:"Social Studies", t:"Ms. Brooks", pct:89, letter:"B+"},
+      {n:"Music", t:"Mrs. Ford", pct:94, letter:"A"}
+    ],
+    exams:[
+      ["Multiplication Facts Check","Mathematics","92%","83%"],
+      ["Reading Comprehension","Reading","96%","86%"],
+      ["Spelling Test — List 12","Writing","85%","82%"],
+      ["Plants & Habitats Quiz","Science","89%","84%"]
+    ],
+    teacherNote:"Noah devours chapter books and helps classmates sound out tricky words. We are working on showing his math thinking on paper, not just in his head!",
+    teacherNoteBy:"— Ms. Brooks, Homeroom 3A",
+    homework:[
+      {t:"Reading log — 15 minutes", s:"Reading · Ms. Brooks", d:"30", m:"Dec", status:"due", badge:["amber","Due Wed"]},
+      {t:"Math practice page 42", s:"Mathematics · Ms. Brooks", d:"04", m:"Jan", status:"due", badge:["blue","Due Jan 4"]},
+      {t:"Spelling list 13 — copy twice", s:"Writing · Ms. Brooks", d:"28", m:"Dec", status:"done", badge:["green","Completed"]},
+      {t:"Draw & label a plant", s:"Science · Mr. Lee", d:"26", m:"Dec", status:"done", badge:["green","Graded · 90%"]}
+    ],
+    report:[
+      ["Mathematics","Ms. Brooks","A− · 90%","Excellent"],
+      ["Reading","Ms. Brooks","A · 95%","Excellent"],
+      ["Writing","Ms. Brooks","B · 86%","Good"],
+      ["Science","Mr. Lee","B+ · 88%","Good"],
+      ["Social Studies","Ms. Brooks","B+ · 89%","Good"],
+      ["Music","Mrs. Ford","A · 94%","Excellent"]
+    ],
+    reportStats:[
+      {num:"A−",lbl:"Overall"},{num:"98%",lbl:"Attendance"},
+      {num:"1",lbl:"Late arrival"},{num:"Reading Star",lbl:"Recognition"}
+    ],
+    reportComment:"Noah is a joyful, curious learner. His reading is well above grade level and he is becoming a confident problem-solver in math. Writing stamina is our next goal — a few extra minutes of journaling at home will help enormously.",
+    tuition:{balance:"$1,240", note:"Next installment of $620 due Jan 15, 2027", pct:82, paid:"$5,580 of $6,820 paid (82%)"},
+    payments:[
+      {t:"Tuition installment 4", s:"Dec 15, 2026 · Card ····4821", amt:"$620", badge:["green","Paid"]},
+      {t:"Tuition installment 3", s:"Nov 15, 2026 · Card ····4821", amt:"$620", badge:["green","Paid"]},
+      {t:"Soccer team fee", s:"Sep 30, 2026 · Card ····4821", amt:"$60", badge:["green","Paid"]},
+      {t:"Enrollment deposit", s:"Aug 20, 2026 · Bank transfer", amt:"$400", badge:["green","Paid"]}
+    ],
+    upcoming:[
+      {t:"Tuition installment 5", s:"Jan 15, 2027 · Auto-pay on", amt:"$620", badge:["blue","Scheduled"]},
+      {t:"Tuition installment 6 (final)", s:"Feb 15, 2027 · Auto-pay on", amt:"$620", badge:["blue","Scheduled"]}
+    ]
+  }
+};
+
+var NOTICES = [
+  {t:"Parent–teacher conferences — sign up now", s:"Jan 14–15 · Book your slot in the portal before Jan 8.", badge:["amber","Action needed"]},
+  {t:"Winter break reminder", s:"School closed Dec 24 – Jan 2. Classes resume Monday, Jan 4.", badge:["blue","School office"]},
+  {t:"Science fair entries open", s:"Grades 4–8. Entry forms due Jan 20 — see Dr. Patel.", badge:["blue","Academics"]},
+  {t:"New lunch menu for January", s:"Posted by the cafeteria team, with allergy notes.", badge:["green","Cafeteria"]}
+];
+var CALENDAR = [
+  {d:"04",m:"Jan",t:"Classes resume",s:"Spring term begins · 8:00 AM"},
+  {d:"12",m:"Jan",t:"Grade 3 field trip",s:"Science museum · Permission slip required"},
+  {d:"14",m:"Jan",t:"Parent–teacher conferences",s:"Jan 14–15 · By appointment"},
+  {d:"15",m:"Jan",t:"Tuition installment due",s:"Auto-pay runs at 9:00 AM"},
+  {d:"20",m:"Jan",t:"Science fair entries due",s:"Grades 4–8"},
+  {d:"29",m:"Jan",t:"Winter concert",s:"School hall · 6:30 PM · All families welcome"}
+];
+
+var current = "emma", hwFilter = "all";
+function $(id){ return document.getElementById(id); }
+function badge(b){ return '<span class="badge '+b[0]+'">'+b[1]+'</span>'; }
+function rowHTML(item, extra){
+  return '<div class="row">'+(extra||'')+'<div class="grow"><div class="title">'+item.t+'</div>'+
+    '<div class="muted small">'+item.s+'</div></div>'+badge(item.badge)+'</div>';
+}
+
+function chartSVG(d){
+  var W=520,H=210,padL=36,padR=14,padT=16,padB=30,min=70,max=100;
+  var iw=W-padL-padR, ih=H-padT-padB, pts=[];
+  for(var i=0;i<d.trend.length;i++){
+    var x=padL+iw*i/(d.trend.length-1), y=padT+ih*(1-(d.trend[i]-min)/(max-min));
+    pts.push([x,y]);
+  }
+  var line=pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ");
+  var area="M"+pts[0][0]+","+(padT+ih)+" L"+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" L")+" L"+pts[pts.length-1][0]+","+(padT+ih)+" Z";
+  var grid="",labels="",dots="";
+  [70,80,90,100].forEach(function(v){
+    var y=padT+ih*(1-(v-min)/(max-min));
+    grid+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>'+
+          '<text x="'+(padL-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v+'</text>';
+  });
+  pts.forEach(function(p,i){
+    dots+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--gold)" stroke="var(--navy)" stroke-width="2"/>'+
+          '<text x="'+p[0]+'" y="'+(p[1]-11)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">'+d.trend[i]+'%</text>';
+    labels+='<text x="'+p[0]+'" y="'+(H-8)+'" text-anchor="middle" font-size="11.5" fill="var(--muted)">'+d.months[i]+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Performance trend chart, rising from '+d.trend[0]+'% to '+d.trend[d.trend.length-1]+'%">'+
+    grid+'<path d="'+area+'" fill="var(--gold)" opacity="0.16"/>'+
+    '<polyline points="'+line+'" fill="none" stroke="var(--navy)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="trend-line"/>'+
+    dots+labels+'</svg>';
+}
+
+function render(){
+  var d = DATA[current];
+  $("profileAvatar").textContent = d.initials;
+  $("profileName").textContent = d.name;
+  $("profileMeta").textContent = d.meta;
+  $("profileHonor").textContent = d.honor;
+  $("profileClub").textContent = d.club;
+  $("attentionList").innerHTML = d.attention.map(function(i){return rowHTML(i);}).join("");
+  $("statGrid").innerHTML = d.stats.map(function(s){
+    return '<div class="card stat"><div class="num">'+s.num+'</div><div class="lbl">'+s.lbl+'</div><div class="delta">'+s.delta+'</div></div>';
+  }).join("");
+  $("trendChart").innerHTML = chartSVG(d);
+  $("dueList").innerHTML = d.homework.filter(function(h){return h.status==="due";}).map(function(h){
+    return rowHTML(h,'<div class="datebox"><b>'+h.d+'</b><span>'+h.m+'</span></div>');
+  }).join("");
+  $("noticePreview").innerHTML = NOTICES.slice(0,2).map(function(n){return rowHTML(n);}).join("");
+
+  $("subjectList").innerHTML = d.subjects.map(function(s){
+    return '<div class="subject"><div class="grade-letter">'+s.letter+'</div><div class="grow" style="flex:1;min-width:0">'+
+      '<div class="title" style="font-weight:700">'+s.n+'</div><div class="muted small">'+s.t+'</div>'+
+      '<div class="bar"><i style="width:'+s.pct+'%"></i></div></div><div class="pct">'+s.pct+'%</div></div>';
+  }).join("");
+  $("examBody").innerHTML = d.exams.map(function(e){
+    return '<tr><td style="font-weight:600">'+e[0]+'</td><td class="hide-m muted">'+e[1]+'</td><td class="num" style="font-weight:800">'+e[2]+'</td><td class="num muted">'+e[3]+'</td></tr>';
+  }).join("");
+  $("teacherNote").textContent = d.teacherNote;
+  $("teacherNoteBy").textContent = d.teacherNoteBy;
+
+  renderHomework();
+
+  $("reportMeta").textContent = d.name+" · "+d.meta.split(" · ")[0]+" · Grace Academy";
+  $("reportBody").innerHTML = d.report.map(function(r){
+    return '<tr><td style="font-weight:600">'+r[0]+'</td><td class="hide-m muted">'+r[1]+'</td><td class="num" style="font-weight:800">'+r[2]+'</td><td class="num muted">'+r[3]+'</td></tr>';
+  }).join("");
+  $("reportStats").innerHTML = d.reportStats.map(function(s){
+    return '<div class="stat"><div class="num" style="font-size:1.5rem">'+s.num+'</div><div class="lbl">'+s.lbl+'</div></div>';
+  }).join("");
+  $("reportComment").textContent = d.reportComment;
+
+  $("balanceNum").textContent = d.tuition.balance;
+  $("balanceNote").textContent = d.tuition.note;
+  $("tuitionBar").style.width = d.tuition.pct+"%";
+  $("tuitionPaidNote").textContent = d.tuition.paid;
+  function payRow(p){ return '<div class="row"><div class="grow"><div class="title">'+p.t+'</div><div class="muted small">'+p.s+'</div></div><b>'+p.amt+'</b>'+badge(p.badge)+'</div>'; }
+  $("paymentList").innerHTML = d.payments.map(payRow).join("");
+  $("upcomingList").innerHTML = d.upcoming.map(payRow).join("");
+
+  $("announceList").innerHTML = NOTICES.map(function(n){return rowHTML(n);}).join("");
+  $("calendarList").innerHTML = CALENDAR.map(function(c){
+    return '<div class="row"><div class="datebox"><b>'+c.d+'</b><span>'+c.m+'</span></div><div class="grow"><div class="title">'+c.t+'</div><div class="muted small">'+c.s+'</div></div></div>';
+  }).join("");
+}
+
+function renderHomework(){
+  var d = DATA[current];
+  var items = d.homework.filter(function(h){ return hwFilter==="all" || h.status===hwFilter; });
+  $("homeworkList").innerHTML = items.map(function(h){
+    var check = h.status==="done" ? '<span class="check done">✓</span>' : '<span class="check todo">✓</span>';
+    return rowHTML(h, check+'<div class="datebox"><b>'+h.d+'</b><span>'+h.m+'</span></div>');
+  }).join("");
+  $("homeworkEmpty").style.display = items.length ? "none" : "block";
+}
+
+/* Tabs */
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.setAttribute("aria-selected", t.dataset.tab===name ? "true" : "false");
+  });
+  document.querySelectorAll(".panel").forEach(function(p){
+    p.classList.toggle("active", p.id==="panel-"+name);
+  });
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){ showTab(t.dataset.tab); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){
+    showTab(b.dataset.goto);
+    document.querySelector(".tabs").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+
+/* Child switcher */
+document.querySelectorAll(".child-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    current = b.dataset.child;
+    document.querySelectorAll(".child-btn").forEach(function(x){
+      x.setAttribute("aria-pressed", x===b ? "true" : "false");
+    });
+    render();
+    toast("Now viewing "+DATA[current].name+" — same parent login, both children.");
+  });
+});
+
+/* Homework filters */
+document.querySelectorAll(".chip").forEach(function(c){
+  c.addEventListener("click", function(){
+    hwFilter = c.dataset.filter;
+    document.querySelectorAll(".chip").forEach(function(x){
+      x.setAttribute("aria-pressed", x===c ? "true" : "false");
+    });
+    renderHomework();
+  });
+});
+
+/* Toast + demo actions */
+var toastTimer;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+}
+$("bellBtn").addEventListener("click", function(){
+  showTab("notices");
+  toast("3 unread notices — here they are.");
+});
+$("payBtn").addEventListener("click", function(){
+  toast("Demo only — no payment taken. In your live portal this opens secure card / bank checkout.");
+});
+function downloadText(filename, text){
+  var blob = new Blob([text], {type:"text/plain"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+$("downloadBtn").addEventListener("click", function(){
+  var d = DATA[current];
+  var lines = ["GRACE ACADEMY — REPORT CARD (DEMO / SAMPLE DATA)","Fall Term 2026","",
+    d.name+" · "+d.meta,""].concat(
+    d.report.map(function(r){ return r[0]+": "+r[2]+" (Effort: "+r[3]+", "+r[1]+")"; }),
+    ["", "Homeroom comment:", d.reportComment, "",
+     "Demo portal by Peacemaker & Team — https://peacemaker-and-team-website.vercel.app/"]);
+  downloadText("grace-academy-report-card-demo.txt", lines.join("\n"));
+  toast("Report card copy downloaded (demo data).");
+});
+$("receiptBtn").addEventListener("click", function(){
+  var d = DATA[current];
+  var lines = ["GRACE ACADEMY — TUITION STATEMENT (DEMO / SAMPLE DATA)","",
+    "Student: "+d.name, "Balance remaining: "+d.tuition.balance, d.tuition.paid, "",
+    "Payments:"].concat(
+    d.payments.map(function(p){ return "- "+p.t+" · "+p.s+" · "+p.amt; }),
+    ["", "Demo portal by Peacemaker & Team — https://peacemaker-and-team-website.vercel.app/"]);
+  downloadText("grace-academy-tuition-statement-demo.txt", lines.join("\n"));
+  toast("Tuition statement downloaded (demo data).");
+});
+
+render();
+</script>
+</body>
+</html>
