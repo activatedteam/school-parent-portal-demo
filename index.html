@@ -183,7 +183,7 @@ footer a{font-weight:700;padding:6px 0}
 </head>
 <body>
 
-<div class="demo-bar">DEMO &nbsp;·&nbsp; <span>Sample school, sample data — no real students. Click around: every tab works.</span></div>
+<div class="demo-bar">DEMO &nbsp;·&nbsp; <span id="demoBarText">Sample school, sample data — no real students. Click around: every tab works.</span></div>
 
 <header>
   <div class="header-inner">
@@ -195,8 +195,8 @@ footer a{font-weight:700;padding:6px 0}
       <circle cx="32" cy="18" r="2.6" fill="#c9a227"/>
     </svg>
     <div>
-      <h1 class="school-name">Grace Academy</h1>
-      <p class="school-sub">Parent Portal · Fall Term 2026</p>
+      <h1 class="school-name" id="schoolNameHeading">Grace Academy</h1>
+      <p class="school-sub" id="schoolSub">Parent Portal · Fall Term 2026</p>
     </div>
     <div class="header-right">
       <button class="bell" id="bellBtn" aria-label="Notifications, 3 unread">
@@ -231,7 +231,7 @@ footer a{font-weight:700;padding:6px 0}
         <div>
           <h2 id="profileName">Emma Mitchell</h2>
           <p class="muted small" id="profileMeta">Grade 6 · Homeroom 6B · Mrs. Alvarez</p>
-          <div class="tags"><span class="tag gold" id="profileHonor">Honor Roll</span><span class="tag" id="profileClub">Science Club</span><span class="tag">ID GA-2026-114</span></div>
+          <div class="tags"><span class="tag gold" id="profileHonor">Honor Roll</span><span class="tag" id="profileClub">Science Club</span><span class="tag" id="studentIdTag">ID GA-2026-114</span></div>
         </div>
       </div>
       <div class="card">
@@ -341,7 +341,7 @@ footer a{font-weight:700;padding:6px 0}
   <section class="panel" id="panel-notices" role="tabpanel">
     <div class="grid grid-2">
       <div class="card">
-        <div class="section-head"><div><h2>Announcements</h2><p class="muted small">From the school office &amp; teachers</p></div></div>
+        <div class="section-head"><div><h2>Announcements</h2><p class="muted small" id="noticesSub">From the school office &amp; teachers</p></div></div>
         <div id="announceList"></div>
       </div>
       <div class="card">
@@ -354,19 +354,19 @@ footer a{font-weight:700;padding:6px 0}
   <!-- CTA -->
   <section class="cta">
     <div>
-      <h2>Want a portal like this for your school?</h2>
+      <h2 id="ctaHeading">Want a portal like this for your school?</h2>
       <p>Peacemaker &amp; Team builds custom parent portals for private schools — grades, homework, report cards, tuition and announcements in one place parents actually check. Start with one grade as a pilot; we train your staff.</p>
     </div>
     <div class="actions">
-      <a class="btn btn-gold" href="mailto:activatedteamreport@gmail.com?subject=Free%20demo%20%E2%80%94%20parent%20portal%20for%20our%20school&amp;body=Hello%20Peacemaker%20%26%20Team%2C%0A%0AWe%20saw%20the%20Grace%20Academy%20demo%20portal%20and%20would%20like%20a%20free%2015-minute%20demo%20for%20our%20school.%0A%0ASchool%20name%3A%0ACity%20%2F%20state%3A%0ANumber%20of%20students%3A%0A%0ABEST2027">Book a free demo</a>
-      <a class="btn btn-outline" href="mailto:activatedteamreport@gmail.com?subject=Question%20about%20a%20parent%20portal%20for%20our%20school&amp;body=Hello%20Peacemaker%20%26%20Team%2C%0A%0AWe%20have%20a%20question%20about%20building%20a%20parent%20portal%20for%20our%20school%3A%0A%0A%0ABEST2027">Email us</a>
+      <a class="btn btn-gold" id="bookDemoLink" href="mailto:activatedteamreport@gmail.com?subject=Free%20demo%20%E2%80%94%20parent%20portal%20for%20our%20school&amp;body=Hello%20Peacemaker%20%26%20Team%2C%0A%0AWe%20saw%20the%20Grace%20Academy%20demo%20portal%20and%20would%20like%20a%20free%2015-minute%20demo%20for%20our%20school.%0A%0ASchool%20name%3A%0ACity%20%2F%20state%3A%0ANumber%20of%20students%3A%0A%0ABEST2027">Book a free demo</a>
+      <a class="btn btn-outline" id="emailUsLink" href="mailto:activatedteamreport@gmail.com?subject=Question%20about%20a%20parent%20portal%20for%20our%20school&amp;body=Hello%20Peacemaker%20%26%20Team%2C%0A%0AWe%20have%20a%20question%20about%20building%20a%20parent%20portal%20for%20our%20school%3A%0A%0A%0ABEST2027">Email us</a>
       <p class="code">End your first message with <b>BEST2027</b><br>for 10% off your first order</p>
     </div>
   </section>
 </main>
 
 <footer>
-  <span>Grace Academy is a sample school. All names, grades and amounts are demo data.</span>
+  <span id="footerDemoText">Grace Academy is a sample school. All names, grades and amounts are demo data.</span>
   <a href="https://peacemaker-and-team-website.vercel.app/" target="_blank" rel="noopener">Peacemaker &amp; Team →</a>
 </footer>
 
@@ -551,6 +551,41 @@ function chartSVG(d){
     dots+labels+'</svg>';
 }
 
+/* URL personalisation: ?school=Hillcrest%20School&city=Midland%2C%20Texas
+   Values are only ever written with textContent (never innerHTML). */
+var SCHOOL_PARAMS = new URLSearchParams(window.location.search);
+function cleanParam(v){ return (v || "").replace(/\s+/g, " ").trim().slice(0, 80); }
+var SCHOOL_NAME = cleanParam(SCHOOL_PARAMS.get("school")) || "Grace Academy";
+var SCHOOL_CITY = cleanParam(SCHOOL_PARAMS.get("city"));
+var IS_PERSONALIZED = SCHOOL_NAME !== "Grace Academy";
+function schoolInitials(name){
+  var w = name.split(" ").filter(Boolean);
+  if (w.length >= 2) return (w[0][0] + w[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
+function schoolSlug(name){
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "school";
+}
+function applySchoolPersonalisation(){
+  document.title = SCHOOL_NAME + " Parent Portal — Demo";
+  $("schoolNameHeading").textContent = SCHOOL_NAME;
+  $("schoolSub").textContent = "Parent Portal · Fall Term 2026" + (SCHOOL_CITY ? " · " + SCHOOL_CITY : "");
+  $("studentIdTag").textContent = "ID " + schoolInitials(SCHOOL_NAME) + "-2026-114";
+  if (IS_PERSONALIZED){
+    $("demoBarText").textContent = "Preview for " + SCHOOL_NAME +
+      (SCHOOL_CITY ? " (" + SCHOOL_CITY + ")" : "") +
+      " — sample student data, no real students. Click around: every tab works.";
+    $("footerDemoText").textContent = "Demo preview for " + SCHOOL_NAME +
+      ". All student names, grades and amounts are sample data.";
+    $("ctaHeading").textContent = "Want a portal like this for " + SCHOOL_NAME + "?";
+    $("noticesSub").textContent = "From the " + SCHOOL_NAME + " office & teachers";
+    ["bookDemoLink", "emailUsLink"].forEach(function(id){
+      var a = $(id);
+      a.href = a.href.replace(/Grace%20Academy/g, encodeURIComponent(SCHOOL_NAME));
+    });
+  }
+}
+
 function render(){
   var d = DATA[current];
   $("profileAvatar").textContent = d.initials;
@@ -581,7 +616,7 @@ function render(){
 
   renderHomework();
 
-  $("reportMeta").textContent = d.name+" · "+d.meta.split(" · ")[0]+" · Grace Academy";
+  $("reportMeta").textContent = d.name+" · "+d.meta.split(" · ")[0]+" · "+SCHOOL_NAME+(SCHOOL_CITY ? ", "+SCHOOL_CITY : "");
   $("reportBody").innerHTML = d.report.map(function(r){
     return '<tr><td style="font-weight:600">'+r[0]+'</td><td class="hide-m muted">'+r[1]+'</td><td class="num" style="font-weight:800">'+r[2]+'</td><td class="num muted">'+r[3]+'</td></tr>';
   }).join("");
@@ -679,25 +714,26 @@ function downloadText(filename, text){
 }
 $("downloadBtn").addEventListener("click", function(){
   var d = DATA[current];
-  var lines = ["GRACE ACADEMY — REPORT CARD (DEMO / SAMPLE DATA)","Fall Term 2026","",
+  var lines = [SCHOOL_NAME.toUpperCase()+" — REPORT CARD (DEMO / SAMPLE DATA)","Fall Term 2026"+(SCHOOL_CITY ? " · "+SCHOOL_CITY : ""),"",
     d.name+" · "+d.meta,""].concat(
     d.report.map(function(r){ return r[0]+": "+r[2]+" (Effort: "+r[3]+", "+r[1]+")"; }),
     ["", "Homeroom comment:", d.reportComment, "",
      "Demo portal by Peacemaker & Team — https://peacemaker-and-team-website.vercel.app/"]);
-  downloadText("grace-academy-report-card-demo.txt", lines.join("\n"));
+  downloadText(schoolSlug(SCHOOL_NAME)+"-report-card-demo.txt", lines.join("\n"));
   toast("Report card copy downloaded (demo data).");
 });
 $("receiptBtn").addEventListener("click", function(){
   var d = DATA[current];
-  var lines = ["GRACE ACADEMY — TUITION STATEMENT (DEMO / SAMPLE DATA)","",
+  var lines = [SCHOOL_NAME.toUpperCase()+" — TUITION STATEMENT (DEMO / SAMPLE DATA)",(SCHOOL_CITY || ""),
     "Student: "+d.name, "Balance remaining: "+d.tuition.balance, d.tuition.paid, "",
     "Payments:"].concat(
     d.payments.map(function(p){ return "- "+p.t+" · "+p.s+" · "+p.amt; }),
     ["", "Demo portal by Peacemaker & Team — https://peacemaker-and-team-website.vercel.app/"]);
-  downloadText("grace-academy-tuition-statement-demo.txt", lines.join("\n"));
+  downloadText(schoolSlug(SCHOOL_NAME)+"-tuition-statement-demo.txt", lines.join("\n"));
   toast("Tuition statement downloaded (demo data).");
 });
 
+applySchoolPersonalisation();
 render();
 </script>
 </body>
